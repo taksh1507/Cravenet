@@ -6,7 +6,7 @@
 
 ### Smart Food Delivery Price Comparison App
 
-**A full-featured JavaFX desktop application that compares Swiggy & Zomato prices across 36 Mumbai restaurants in real time.**
+**A JavaFX desktop application that compares sample Swiggy and Zomato prices for 36 Mumbai restaurants, stored in MySQL.**
 
 [![Java](https://img.shields.io/badge/Java-17+-ED8B00?style=for-the-badge&logo=openjdk&logoColor=white)](https://www.oracle.com/java/)
 [![JavaFX](https://img.shields.io/badge/JavaFX-23-1B6AC6?style=for-the-badge&logo=java&logoColor=white)](https://openjfx.io/)
@@ -24,7 +24,7 @@
 - Presents a rich graphical user interface with smooth animations and transitions
 - Handles real user accounts with OTP-based email registration and login
 - Lets users navigate across city locations, dish categories, and restaurant listings
-- Fetches live Swiggy and Zomato prices from a MySQL database and presents them side-by-side
+- Shows sample Swiggy and Zomato prices from a local MySQL database side by side. It does not connect to either service
 - Records placed orders and maintains a full order history per session
 
 The MySQL database is the data backbone of the app — all restaurant data, dish images, prices, and user accounts are stored and queried live as users interact with the application screens.
@@ -56,12 +56,12 @@ The app consists of **12 fully implemented JavaFX screens**, each an independent
 
 | Feature | Description |
 |---------|-------------|
-| **Secure Registration** | OTP-based email verification on every new account |
+| **Registration** | Account sign-up with a one-time code sent by email |
 | **User Login** | Password field with show/hide toggle |
 | **Location Filtering** | City-based restaurant and dish filtering |
 | **Browse by Dish** | Select a food category and see every restaurant that serves it |
 | **Browse by Restaurant** | Select a restaurant and see its complete dish menu |
-| **Live Price Comparison** | Real-time Swiggy vs Zomato prices pulled from the database |
+| **Price Comparison** | Sample Swiggy and Zomato prices shown side by side |
 | **Smart Recommendation** | Cheapest platform is highlighted automatically |
 | **One-click Order** | Place the order directly from the price screen |
 | **Order History** | Every placed order is saved and displayed with timestamp |
@@ -74,9 +74,9 @@ The app consists of **12 fully implemented JavaFX screens**, each an independent
 ```
 Language      →  Java 17+
 UI Framework  →  JavaFX 23
-Database      →  MySQL 8.0  (live queries on every screen)
+Database      →  MySQL 8.0
 Email / OTP   →  JavaMail API (SMTP via Gmail)
-Build / IDE   →  NetBeans / Eclipse with FX Build
+Build         →  Maven, or any IDE with JavaFX support
 ```
 
 ---
@@ -87,8 +87,9 @@ Build / IDE   →  NetBeans / Eclipse with FX Build
 Cravenet/
 │
 ├── app/                              JavaFX application root
-│   ├── src/Cravenet/                 All 12 Java source files
+│   ├── src/Cravenet/                 Java source files
 │   │   ├── CravenetMain.java         Entry point
+│   │   ├── AppConfig.java            Database and email settings
 │   │   ├── Login.java                Login screen
 │   │   ├── Registration.java         Registration + OTP screen
 │   │   ├── LocationSelection.java    City selection screen
@@ -100,6 +101,7 @@ Cravenet/
 │   │   ├── RestaurantDishPriceApp.java  Price comparison (restaurant flow)
 │   │   ├── PriceComparisonPage.java     Price comparison (dish flow)
 │   │   └── OrderHistory.java         Order history screen
+│   ├── test/Cravenet/                Unit tests
 │   ├── bin/                          Compiled class files (gitignored)
 │   └── resources/
 │       ├── ui/                       UI images — logo, map, back button
@@ -114,6 +116,8 @@ Cravenet/
 ├── config/
 │   └── javafx-vm-args.txt            JavaFX VM module arguments for IDE
 │
+├── .env.example                      Settings to copy to .env
+├── pom.xml                           Maven build
 ├── .gitignore
 ├── LICENSE
 ├── SETUP.md
@@ -222,34 +226,45 @@ Copy the VM arguments from `config/javafx-vm-args.txt` and add them to your IDE'
 --module-path "C:\Path\To\javafx-sdk-23\lib" --add-modules javafx.controls,javafx.graphics,javafx.fxml
 ```
 
-### 4. (Optional) Enable OTP Registration
+### 4. Add Your Settings
 
-In `Registration.java`, fill in real Gmail credentials:
+Copy `.env.example` to `.env` and fill in your MySQL user and password. [SETUP.md](SETUP.md) shows how
+to create a limited MySQL account for the app and how to turn on OTP emails. You can also set the same
+names as environment variables, which take priority.
 
-```java
-final String username = "your.gmail@gmail.com";
-final String password = "your-16-char-app-password";
-```
-
-Get an App Password at: [myaccount.google.com/apppasswords](https://myaccount.google.com/apppasswords)
+The app has no built-in password. It shows what is missing if a setting is absent or invalid.
 
 ### 5. Run
 
-Set `CravenetMain.java` as the main class and run. Default DB credentials used throughout the app:
+With Maven, from the project folder:
 
+```bash
+mvn compile javafx:run
 ```
-Host      : localhost:3306
-Username  : root
-Password  : 518815
-```
+
+Or set `CravenetMain.java` as the main class in your IDE and compile to `app/bin`.
 
 ---
 
-## Build, Verification & Security Notes
+## Tests and Known Limitations
 
-**Build.** No build tool or CI workflow is configured (NetBeans/Eclipse JavaFX project). The Java sources parse cleanly — the only `javac` errors are missing `javafx.*` packages, which resolve once the JavaFX 23 SDK is on the module path (`config/javafx-vm-args.txt`). There are no tests and no runtime server to probe; the app requires a local MySQL 8.0 instance seeded with `sql/01_cravenet_database.sql` then `sql/02_restaurantes1_data.sql`, plus a desktop display for JavaFX.
+```bash
+mvn test
+```
 
-**Security.** The MySQL password `518815` is hardcoded in source across `Login.java`, `Registration.java`, `DishSelection.java`, `OrderHistory.java`, `RestaurantPage.java`, `RestaurantSelection.java`, `RestaurantDishes.java`, and `RestaurantDishPriceApp.java`, and the OTP flow expects real Gmail credentials in `Registration.java`. This is documented in SETUP.md but should be treated as a finding: move DB credentials out of source into a config file or environment variable before any non-personal use. Do not commit real Gmail app passwords.
+The tests cover settings and check that no credentials or direct connections return to the source.
+The screens, database queries and email delivery have no automated tests.
+
+- User passwords are stored as plain text, so do not reuse a real password.
+- An account is created before its email code is confirmed.
+- Keep this as a local demo until both are fixed.
+
+To catch secrets before they are committed, run this once in your clone:
+
+```bash
+pip install secret-guard-scan
+secret-guard install-hook
+```
 
 ---
 
@@ -257,7 +272,7 @@ Password  : 518815
 
 | City | Status |
 |------|--------|
-| Mumbai | Live |
+| Mumbai | Available |
 | Delhi | Coming Soon |
 | Kolkata | Coming Soon |
 | Hyderabad | Coming Soon |
