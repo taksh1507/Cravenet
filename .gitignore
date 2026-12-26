@@ -1,5 +1,11 @@
+# Environment files (.env.example is the only one to commit)
+.env
+.env.*
+!.env.example
+
 # Compiled output
 app/bin/
+target/
 
 # IDE project files
 .classpath
