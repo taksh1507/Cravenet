@@ -204,11 +204,7 @@ public class RestaurantPage extends Application {
     public static void main(String[] args) {
         Connection conn = null;
         try {
-            String url      = "jdbc:mysql://localhost:3306/restaurantes1_data";
-            String user     = "root";
-            String password = "518815";
-            
-            conn = DriverManager.getConnection(url, user, password);
+            conn = AppConfig.connectRestaurants();
             RestaurantPage restaurantPage = new RestaurantPage(1, conn);
             restaurantPage.start(new Stage());
         } catch (SQLException e) {

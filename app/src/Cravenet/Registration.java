@@ -19,7 +19,6 @@ import javax.mail.*;
 import javax.mail.internet.*;
 import java.io.File;
 import java.sql.Connection;
-import java.sql.DriverManager;
 import java.sql.PreparedStatement;
 import java.sql.SQLException;
 import java.util.Properties;
@@ -38,10 +37,6 @@ public class Registration extends Application {
     private Button btnGenerateOTP;
     private Button btnVerify;
 
-    // MySQL database connection
-    private static final String DB_URL      = "jdbc:mysql://localhost:3306/cravenet_database";
-    private static final String DB_USER     = "root";
-    private static final String DB_PASSWORD = "518815";
 
     // Base path — compiled class is in app/bin/Cravenet/ → 2 levels up = app/
     private static final String PROJECT_ROOT = new File(
@@ -179,9 +174,19 @@ public class Registration extends Application {
             return;
         }
 
+        if (!AppConfig.get().emailEnabled()) {
+            lblMessage.setTextFill(Color.RED);
+            lblMessage.setText("Email is not set up. See SETUP.md.");
+            return;
+        }
+
         if (registerUser(email, userId, password)) {
             generatedOTP = generateOTP();
-            sendEmail(email, generatedOTP);
+            if (!sendEmail(email, generatedOTP)) {
+                lblMessage.setTextFill(Color.RED);
+                lblMessage.setText("Account created, but the OTP email could not be sent.");
+                return;
+            }
 
             // Show OTP container with animation
             otpContainer.setVisible(true);
@@ -235,7 +240,7 @@ public class Registration extends Application {
     }
 
     private boolean registerUser(String email, String userId, String password) {
-        try (Connection connection = DriverManager.getConnection(DB_URL, DB_USER, DB_PASSWORD)) {
+        try (Connection connection = AppConfig.connectUsers()) {
             String sql = "INSERT INTO users (email, user_id, password) VALUES (?, ?, ?)";
             PreparedStatement pstmt = connection.prepareStatement(sql);
             pstmt.setString(1, email);
@@ -256,15 +261,16 @@ public class Registration extends Application {
         return String.valueOf(otp);
     }
 
-    private void sendEmail(String recipientEmail, String otp) {
-        final String username = "your email id "; 
-        final String password = "your 2fa password"; 
+    private boolean sendEmail(String recipientEmail, String otp) {
+        AppConfig config = AppConfig.get();
+        final String username = config.smtpUsername();
+        final String password = config.smtpPassword();
 
         Properties props = new Properties();
         props.put("mail.smtp.auth", "true");
         props.put("mail.smtp.starttls.enable", "true");
-        props.put("mail.smtp.host", "smtp.gmail.com");
-        props.put("mail.smtp.port", "587");
+        props.put("mail.smtp.host", config.smtpHost);
+        props.put("mail.smtp.port", String.valueOf(config.smtpPort));
 
         Session session = Session.getInstance(props, new Authenticator() {
             @Override
@@ -283,10 +289,10 @@ public class Registration extends Application {
                           "Best regards,\nCRAVENET Team");
 
             Transport.send(message);
-            System.out.println("Email sent successfully to " + recipientEmail);
+            return true;
         } catch (MessagingException e) {
             System.out.println("Email sending failed: " + e.getMessage());
-            lblMessage.setText("Failed to send OTP. Please try again.");
+            return false;
         }
     }
 

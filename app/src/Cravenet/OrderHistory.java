@@ -15,7 +15,6 @@ import javafx.animation.FadeTransition;
 import javafx.util.Duration;
 
 import java.sql.Connection;
-import java.sql.DriverManager;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.util.ArrayList;
@@ -23,10 +22,6 @@ import java.util.List;
 
 public class OrderHistory extends Application {
 
-    // Database connection parameters
-    private static final String URL = "jdbc:mysql://localhost:3306/restaurantes1_data"; // Update with your DB name
-    private static final String USER = "root"; // Update with your DB username
-    private static final String PASSWORD = "518815"; // Update with your DB password
 
     @Override
     public void start(Stage primaryStage) {
@@ -82,7 +77,7 @@ public class OrderHistory extends Application {
         List<String> orderHistory = new ArrayList<>();
         String query = "SELECT dish_name, restaurant_name, platform, order_time FROM orders ORDER BY order_time DESC"; // Update with your actual order table and column names
 
-        try (Connection connection = DriverManager.getConnection(URL, USER, PASSWORD);
+        try (Connection connection = AppConfig.connectRestaurants();
              PreparedStatement preparedStatement = connection.prepareStatement(query);
              ResultSet resultSet = preparedStatement.executeQuery()) {
 

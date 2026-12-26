@@ -10,7 +10,6 @@ import javafx.scene.layout.*;
 import javafx.stage.Stage;
 
 import java.sql.Connection;
-import java.sql.DriverManager;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.util.ArrayList;
@@ -18,10 +17,6 @@ import java.util.List;
 import java.io.File;
 
 public class RestaurantDishPriceApp extends Application {
-    private static final String URL      = "jdbc:mysql://localhost:3306/restaurantes1_data";
-    private static final String USER     = "root";
-    private static final String PASSWORD = "518815";
-
     private static final String PROJECT_ROOT = new File(
         RestaurantDishPriceApp.class.getProtectionDomain().getCodeSource().getLocation().getPath())
         .getParentFile()   // app/bin/
@@ -117,7 +112,7 @@ public class RestaurantDishPriceApp extends Application {
                        "JOIN restaurants r ON pd.restaurant_id = r.id " +
                        "WHERE d.id = ? AND r.name = ?";
 
-        try (Connection connection = DriverManager.getConnection(URL, USER, PASSWORD);
+        try (Connection connection = AppConfig.connectRestaurants();
              PreparedStatement preparedStatement = connection.prepareStatement(query)) {
 
             preparedStatement.setInt(1, dishId);
@@ -157,7 +152,7 @@ public class RestaurantDishPriceApp extends Application {
     }
 
     private void placeOrder(String platform, String dishName) {
-        try (Connection connection = DriverManager.getConnection(URL, USER, PASSWORD)) {
+        try (Connection connection = AppConfig.connectRestaurants()) {
             String insertOrderQuery = "INSERT INTO orders (dish_name, restaurant_name, platform) VALUES (?, ?, ?)";
             try (PreparedStatement preparedStatement = connection.prepareStatement(insertOrderQuery)) {
                 preparedStatement.setString(1, dishName);
@@ -216,7 +211,7 @@ public class RestaurantDishPriceApp extends Application {
         List<String> orders = new ArrayList<>();
         String query = "SELECT dish_name, restaurant_name, platform, order_time FROM orders ORDER BY order_time DESC";
 
-        try (Connection connection = DriverManager.getConnection(URL, USER, PASSWORD);
+        try (Connection connection = AppConfig.connectRestaurants();
              PreparedStatement preparedStatement = connection.prepareStatement(query);
              ResultSet resultSet = preparedStatement.executeQuery()) {
 

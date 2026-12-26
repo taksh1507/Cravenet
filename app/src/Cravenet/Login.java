@@ -16,7 +16,6 @@ import javafx.util.Duration;
 
 import java.io.File;
 import java.sql.Connection;
-import java.sql.DriverManager;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 
@@ -28,11 +27,6 @@ public class Login extends Application {
     private Label errorLabel;
     private boolean isPasswordVisible = false;
     private Button togglePasswordVisibilityButton;
-
-    // MySQL database Connection
-    private static final String DBURL     = "jdbc:mysql://localhost:3306/cravenet_database";
-    private static final String DBUSER    = "root";
-    private static final String DBPASSWORD = "518815";
 
     // Base path — compiled class is in app/bin/Cravenet/ → 2 levels up = app/
     private static final String PROJECT_ROOT = new File(
@@ -246,7 +240,7 @@ public class Login extends Application {
 
     private boolean authenticateUser(String username, String password) {
 
-        try (Connection connection = DriverManager.getConnection(DBURL, DBUSER, DBPASSWORD)) {
+        try (Connection connection = AppConfig.connectUsers()) {
             String sql = "SELECT * FROM users WHERE User_ID = ? AND password = ?";
             PreparedStatement statement = connection.prepareStatement(sql);
             statement.setString(1, username);

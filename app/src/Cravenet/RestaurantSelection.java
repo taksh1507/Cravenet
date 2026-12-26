@@ -15,7 +15,6 @@ import javafx.scene.text.Font;
 import javafx.stage.Stage;
 import java.io.File;
 import java.sql.Connection;
-import java.sql.DriverManager;
 import java.sql.ResultSet;
 import java.sql.Statement;
 
@@ -92,7 +91,7 @@ public class RestaurantSelection extends Application {
 
     private void loadRestaurants() {
         try {
-            connection = DriverManager.getConnection("jdbc:mysql://localhost:3306/restaurantes1_data", "root", "518815");
+            connection = AppConfig.connectRestaurants();
             Statement stmt = connection.createStatement();
             String sql = "SELECT r.id AS restaurant_id, r.name AS restaurant_name FROM restaurants r";
             ResultSet rs = stmt.executeQuery(sql);

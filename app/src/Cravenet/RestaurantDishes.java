@@ -16,7 +16,6 @@ import javafx.scene.paint.Color;
 import javafx.scene.text.Font;
 import javafx.stage.Stage;
 import java.sql.Connection;
-import java.sql.DriverManager;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
@@ -181,7 +180,7 @@ public class RestaurantDishes extends Application {
     public static void main(String[] args) {
         try {
             // Establish connection
-            Connection connection = DriverManager.getConnection("jdbc:mysql://localhost:3306/restaurantes1_data", "root", "518815"); 
+            Connection connection = AppConfig.connectRestaurants(); 
             RestaurantDishes restaurantDishes = new RestaurantDishes(1, "Restaurant Name", connection);
             restaurantDishes.start(new Stage());
         } catch (SQLException e) {

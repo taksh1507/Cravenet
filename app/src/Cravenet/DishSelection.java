@@ -114,7 +114,7 @@ public class DishSelection extends Application {
 
     private void loadDishes(VBox dishContainer) {
         try {
-            connection = DriverManager.getConnection("jdbc:mysql://localhost:3306/restaurantes1_data", "root", "518815");
+            connection = AppConfig.connectRestaurants();
             Statement stmt = connection.createStatement();
             String sql = "SELECT d.id AS dish_id, d.name AS dish_name, GROUP_CONCAT(r.name) AS restaurant_names " +
                          "FROM dishes d " +
