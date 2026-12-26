@@ -52,7 +52,7 @@ Environment variables with the same names take priority over the file.
 
 ## Step 4: Run the App
 
-You need JDK 17 or later. With Maven:
+You need JDK 21 or later, which JavaFX 23 requires. With Maven:
 
 ```bash
 mvn compile javafx:run

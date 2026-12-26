@@ -8,7 +8,7 @@
 
 **A JavaFX desktop application that compares sample Swiggy and Zomato prices for 36 Mumbai restaurants, stored in MySQL.**
 
-[![Java](https://img.shields.io/badge/Java-17+-ED8B00?style=for-the-badge&logo=openjdk&logoColor=white)](https://www.oracle.com/java/)
+[![Java](https://img.shields.io/badge/Java-21+-ED8B00?style=for-the-badge&logo=openjdk&logoColor=white)](https://www.oracle.com/java/)
 [![JavaFX](https://img.shields.io/badge/JavaFX-23-1B6AC6?style=for-the-badge&logo=java&logoColor=white)](https://openjfx.io/)
 [![MySQL](https://img.shields.io/badge/MySQL-8.0-4479A1?style=for-the-badge&logo=mysql&logoColor=white)](https://www.mysql.com/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-green?style=for-the-badge)](LICENSE)
@@ -72,7 +72,7 @@ The app consists of **12 fully implemented JavaFX screens**, each an independent
 ## Tech Stack
 
 ```
-Language      →  Java 17+
+Language      →  Java 21+
 UI Framework  →  JavaFX 23
 Database      →  MySQL 8.0
 Email / OTP   →  JavaMail API (SMTP via Gmail)
@@ -195,7 +195,7 @@ orders          (id, dish_name, restaurant_name, platform, order_time)
 
 | Tool | Version | Download |
 |------|---------|----------|
-| JDK | 17+ | [Oracle JDK](https://www.oracle.com/java/technologies/downloads/) |
+| JDK | 21+ | [Oracle JDK](https://www.oracle.com/java/technologies/downloads/) |
 | JavaFX SDK | 23 | [openjfx.io](https://openjfx.io/) |
 | MySQL Server | 8.0+ | [MySQL](https://dev.mysql.com/downloads/) |
 | IDE | Eclipse / NetBeans | Any Java IDE with JavaFX support |
